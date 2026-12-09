@@ -16,8 +16,11 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Rubik:wght@300;400;500;600;700;800&family=Archivo:wght@400;500;600;700;800;900&display=swap">
 <style>
@@ -572,6 +575,8 @@ html.ph.pics body *{filter:none!important;-webkit-mask-image:none!important;mask
 html.ph.pics #cover *,html.ph.pics #intro *,html.ph.pics #cover .pre.pre.pre.pre,html.ph.pics #intro .pre.pre.pre.pre{filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;will-change:auto!important}</style>
 <style>.obOff,.obOff *{animation-play-state:paused!important}</style>
 <style>html.dbgfx.dbgfx.dbgfx.dbgfx.dbgfx.dbgfx *{filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;will-change:auto!important}</style>
+<style>/* page 1: no blue selection frames or size labels */ .edl-sel,.edl-tip{display:none!important}
+/* computers: the synth pages are a centred column about half as wide as before, not stretched edge to edge */ html:not(.scaled):not(.ph) .win{width:min(100%,max(760px,52vw));margin-left:auto;margin-right:auto}</style>
 </head>
 <body>
 <script>(function(){var h=document.documentElement;h.classList.add('fl');function go(){h.classList.remove('fl')}var t0=Date.now();(function q(){var ok=false;try{document.fonts.forEach(function(f){if(/Archivo/.test(f.family)&&f.status==='loaded')ok=true})}catch(e){ok=true}if(ok||Date.now()-t0>1200)go();else setTimeout(q,40)})()})();</script>
@@ -2626,7 +2631,12 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
   })();
   labWet.gain.value=.55;
   /* ---------- page 3 layout: the same frame as page 2, slot for slot ---------- */
-  function labLayout(){
+  /* the original order, so every measurement below works as designed; the swap is applied again at the end */
+  function obUnswap(){ var mel=document.getElementById('slMel'), sc=document.getElementById('scope'), pl=document.getElementById('plots'), pl3=document.getElementById('plots3'), kb=document.getElementById('knobs'), gA=document.getElementById('g3a'), rk=document.querySelector('.rack'), r3=document.getElementById('rack3'); if(!mel||!sc||!kb||!gA||!rk||!r3) return;
+      if(sc.parentElement!==pl) pl.insertBefore(sc,pl.firstChild); sc.style.top=''; if(mel.parentElement!==pl3) pl3.appendChild(mel);
+      if(kb.parentElement!==rk){ var a1=document.createComment('k'); r3.insertBefore(a1,kb); rk.insertBefore(kb,gA); r3.insertBefore(gA,a1); a1.remove() } [kb,gA].forEach(function(g){ g.style.removeProperty('--ks') }) }
+    function labLayout(){
+    obUnswap();
     var w3=document.getElementById('lab'), rk=document.querySelector('.rack'), r3=document.getElementById('rack3');
     w3.style.cssText=winEl.style.cssText; r3.style.width=rk.style.width;
     var AG0=P.x.y-P.w.y-P.w.h, Hp=0, H0=SCALE<1?parseFloat(winEl.style.height):winEl.offsetHeight, H3=H0+12+Hp; w3.style.height=H3+'px'; w3.style.minHeight='0'; if(SCALE<1) w3.style.marginBottom=(H3*SCALE-H3)+'px'; r3.style.setProperty('--ks',rk.style.getPropertyValue('--ks'));
@@ -2684,6 +2694,14 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
       if(NOS){ gA.style.height=Math.max(py+mTop+mH+bot-oy(gA),need(gA)+6)+'px' } else gB.style.height=Math.max(py+xTop+xH+bot-oy(gB),need(gB)+6)+'px';
       var H=NOS?Math.max(oy(gA)+gA.offsetHeight,py+mTop+mH+bot)+12:Math.max(oy(gB)+gB.offsetHeight,py+xTop+xH+bot)+12; w3.style.height=H+'px'; w3.style.marginBottom=(H*SCALE-H)+'px';
       var t0=mTop+T3; vl.style.top=t0+'px'; vl.style.height=(xTop+P.x.h-t0)+'px' })();
+    /* swap: the synth comes first on page 3, the master wave takes the synth's place below; each keeps its own controls beside it */
+    (function(){ var mel=document.getElementById('slMel'), sc=document.getElementById('scope'), pl=document.getElementById('plots'), pl3=document.getElementById('plots3'), kb=document.getElementById('knobs'), gA=document.getElementById('g3a'), rk=document.querySelector('.rack'), r3=document.getElementById('rack3');
+      var mT=parseFloat(mel.style.top)||0;
+      if(mel.parentElement!==pl) pl.insertBefore(mel,pl.firstChild); if(sc.parentElement!==pl3) pl3.insertBefore(sc,pl3.firstChild);
+      mel.style.top=(P.w.y-T3)+'px'; sc.style.top=(mT+T3-P.w.y)+'px';
+      if(kb.parentElement!==r3){ var a1=document.createComment('k'); rk.insertBefore(a1,kb); r3.insertBefore(kb,gA); rk.insertBefore(gA,a1); a1.remove() }
+      var hK=kb.__h||kb.style.height, hA=gA.style.height; gA.style.height=hK; kb.style.height=hA;
+      [gA,kb].forEach(function(g){ g.style.removeProperty('--ks'); if(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1){ var lo=18, hi=parseFloat(getComputedStyle(g).getPropertyValue('--ks'))||60; for(var i=0;i<8;i++){ var m=(lo+hi)/2; g.style.setProperty('--ks',m.toFixed(1)+'px'); if(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1) hi=m; else lo=m } g.style.setProperty('--ks',lo.toFixed(1)+'px') } }) })();
     if(window.kpSize) kpSize(); if(window.sqSize) sqSize(); if(window.vocSize) vocSize(); diaSize(); if(window.patchDraw) patchDraw(); if(window.rowsDraw) setTimeout(rowsDraw,0);
   }
   (function(){var pl=document.getElementById('plots3'), vl=document.getElementById('vline3'), down=false;
@@ -2749,7 +2767,7 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
   var mcv=document.getElementById('mcv'), mcx=mcv.getContext('2d'), T3=10, p3m=false, x3c=document.getElementById('x3c'), x3x=x3c.getContext('2d'), p3x=false; new IntersectionObserver(function(es){p3x=es[0].isIntersecting}).observe(document.getElementById('slXY')); new IntersectionObserver(function(es){p3m=es[0].isIntersecting}).observe(document.getElementById('slMel'));
   var cv=document.getElementById('scope'), cx=cv.getContext('2d'), box=cv.parentElement, winEl=document.querySelector('.win'), SCALE=1, DW=900;
   function fitRack(){
-    var rk=document.querySelector('.rack'), pad=SCALE<1?22:16, vw=SCALE<1?DW:document.documentElement.clientWidth, maxW=vw*(SCALE<1?.27:.31);
+    var rk=document.querySelector('.rack'), pad=SCALE<1?22:16, vw=SCALE<1?DW:(winEl.clientWidth||document.documentElement.clientWidth), maxW=vw*(SCALE<1?.27:.42);
     rk.classList.add('bands'); rk.classList.remove('two'); rk.classList.remove('three');
     rk.style.width=Math.round(SCALE<1?(PHW||DW*.3):Math.min(maxW,470))+'px'; return;
     var modes=SCALE<1?[1]:[2,3], best=null;
@@ -2768,7 +2786,7 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
     var rk=document.querySelector('.rack'); if(!rk.classList.contains('bands')) return; if(window.fxTabSize) fxTabSize();
     var kb=document.getElementById('knobs'), lv=document.getElementById('levers'), pw=document.getElementById('power');
     var bt=box.getBoundingClientRect().top, rt=rk.getBoundingClientRect().top, AG=P.x.y-P.w.y-P.w.h;
-    kb.style.height=Math.max(80,(bt-rt)/SCALE+P.x.y-AG/2)+'px'; lv.style.height=Math.max(80,P.s.y-P.x.y)+'px';
+    kb.style.height=Math.max(80,(bt-rt)/SCALE+P.x.y-AG/2)+'px'; kb.__h=kb.style.height; lv.style.height=Math.max(80,P.s.y-P.x.y)+'px';
     function over(){return [kb,lv,pw].some(function(g){return g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1})}
     var lo=24, hi=SCALE<1?120:110; for(var i=0;i<6;i++){var m=(lo+hi)/2; rk.style.setProperty('--ks',m.toFixed(1)+'px'); if(over()) hi=m; else lo=m}
     rk.style.setProperty('--ks',lo.toFixed(1)+'px');
@@ -2788,9 +2806,9 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
   var xyC=document.createElement('canvas'), xx=xyC.getContext('2d'), XYS=100;
   var GRID={c:4,r:1,n:4,S:100}, RINGS=[], ringTick=0, pulseR=0, xyGain=1, NB=40, AM=new Float32Array(NB), PK=new Float32Array(NB), WFP=72, WFL=34, WF=[], wfTick=0, MLV=[0,0,0];
   function layout(){
-    fit(); fitRack(); dpr=LOWMEM?.75:Math.max(1,Math.min(1.5,(devicePixelRatio||1)*SCALE)); CW=box.clientWidth; CH2=box.clientHeight; cv.width=CW*dpr; cv.height=CH2*dpr;
+    if(typeof obUnswap==='function') obUnswap(); fit(); fitRack(); dpr=LOWMEM?.75:Math.max(1,Math.min(1.5,(devicePixelRatio||1)*SCALE)); CW=box.clientWidth; CH2=box.clientHeight; cv.width=CW*dpr; cv.height=CH2*dpr;
     mL=CW<560?44:58; mR=SCALE<1?mL:4; PW=Math.max(100,CW-mL-mR); dt=WIN/PW;
-    var top=22, axis=30, gap=SCALE<1?96:(CW<560?30:64), avail=CH2-top-3*axis-2*gap;
+    var top=58, axis=30, gap=SCALE<1?96:(CW<560?30:64), avail=CH2-top-3*axis-2*gap;
     var mL0=CW<560?44:58, PW0=Math.max(100,CW-mL0-4), sW=Math.floor((PW0-28-122-28)/3.1), hW=Math.round(avail/3), hS=hW, hX=avail-hW-hS;
     var HH={wave:hW,spec:hS,xy:hX}, KEY={wave:'w',spec:'s',xy:'x'}, yy=top; P={top:top};
     CONFIG.panels.forEach(function(n){P[KEY[n]]={y:yy,h:HH[n]}; yy+=HH[n]+axis+gap}); P.bot=yy-axis-gap;
@@ -3088,7 +3106,7 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
   var lvw=document.documentElement.clientWidth;
   addEventListener('resize',function(){var nv=document.documentElement.clientWidth; if(nv!==lvw||box.clientWidth!==lw||Math.abs(box.clientHeight-lh)>60){lvw=nv;layout();lw=box.clientWidth;lh=box.clientHeight}});
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){layout()});
-  var fr2=false, p2vis=true, DRT=0; new IntersectionObserver(function(es){p2vis=es[0].isIntersecting}).observe(winEl);
+  var fr2=false, p2vis=true, DRT=0; new IntersectionObserver(function(es){p2vis=es[0].isIntersecting}).observe(document.getElementById('scope'));
   window.OBdbg=function(){ return {started:started,PRIME:PRIME,ready:ready,playing:playing,ac:AC.state,pos:lastProcPos} };
   var IDLD=-1e9, SCRD=0, PZD=0, LOOPT=0, PRIMEF=0, PRLP=-1, PRIMEOK=false, FR3=0;
   if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(es.some(function(e){return e.isIntersecting})) PRIMEOK=true },{rootMargin:'35% 0px 35% 0px'}).observe(winEl); else PRIMEOK=true; function loopBody(){ LOOPT=performance.now(); window.OBloops=(window.OBloops||0)+1; if(window.OBscroll&&OBscroll()&&LOOPT-SCRD<280){ try{pump()}catch(e){rendering=false} return } if(window.OBscroll&&OBscroll()) SCRD=LOOPT; var lpA=lastProcPos;
@@ -3268,9 +3286,9 @@ if(/[?&]debug/.test(location.search)){ window.__obJS=0;
 (function(){
   var tab=document.getElementById('rkTab'), cover=document.getElementById('cover'); if(!tab) return;
   function rackW(){ var w=0; document.querySelectorAll('.win>.rack').forEach(function(r){ var sec=r.parentElement, b=sec.getBoundingClientRect(); if(sec.hidden||b.bottom<0||b.top>innerHeight) return; w=Math.max(w,r.getBoundingClientRect().width) }); return w }
-  function place(){ var on=document.body.classList.contains('rkopen'), w=on?rackW():0; tab.style.right=w>0?Math.round(w+8)+'px':'' } /* open drawer: the tab steps to the left of it, so it never sits on a knob */
+  function place(){ var on=document.body.classList.contains('rkopen'), w=on?rackW():0, base=0; /* computers: the tab stands at the right edge of the centred column */ if(!document.documentElement.classList.contains('scaled')&&!document.documentElement.classList.contains('ph')){ var wn=document.querySelector('main.win'); if(wn) base=Math.max(0,document.documentElement.clientWidth-wn.getBoundingClientRect().right) } tab.style.right=(w>0||base>0)?Math.round(base+(w>0?w+8:8))+'px':'' } /* open drawer: the tab steps to the left of it, so it never sits on a knob */
   tab.addEventListener('click',function(){ var on=document.body.classList.toggle('rkopen'); tab.setAttribute('aria-expanded',on); tab.setAttribute('aria-label',on?'Hide controls':'Show controls'); place() });
-  addEventListener('scroll',function(){ if(document.body.classList.contains('rkopen')) place() },{passive:true}); addEventListener('resize',place);
+  addEventListener('scroll',function(){ if(document.body.classList.contains('rkopen')) place() },{passive:true}); addEventListener('resize',place); setTimeout(place,700); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(place);
   var vis={}; if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ vis[e.target.id]=e.intersectionRatio }); tab.classList.toggle('away',(vis.cover||0)>.5||(vis.intro||0)>.5) },{threshold:[0,.25,.5,.75,1]}); [cover,document.getElementById('intro')].forEach(function(e){ if(e) io.observe(e) }) }
 })();
 </script>
